@@ -1,3 +1,8 @@
+---
+name: brand
+description: Accountable's brand rules: fonts, colours, surfaces, what to avoid and tone. Use this for any UI work on Accountable, including new screens, components, pages, charts, styling and copy in the interface.
+---
+
 # Brand
 
 ## Fonts
