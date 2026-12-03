@@ -4,7 +4,7 @@ This spec turns `docs/intent.md` into requirements and a design. It follows `doc
 
 ## Concerns
 
-These need a decision or at least a nod before building. Each one has a proposed answer that the rest of this spec assumes.
+Decided 2026-12-03: every proposed answer below is accepted as written, and the rest of this spec and `docs/plan.md` assume them.
 
 1. **Two runtimes, not one.** The intent says one runtime may be installed first. The stack needs Node (frontend, npm scripts) and Python via uv (backend). Proposal: the README/STATUS asks for Node only; a `postinstall`/`predev` script checks for `uv` and, if missing, installs it with the official installer for the platform (needs internet once, at install time). If that is not acceptable, the alternative is to document both Node and uv as prerequisites, which breaks the "one runtime" wording.
 2. **Offline use and Google Fonts.** The brand fonts come from Google Fonts, but the app must work with no internet connection. Proposal: bundle them with the `@fontsource` packages (Instrument Sans, Instrument Serif, JetBrains Mono) so nothing is fetched at runtime.
@@ -92,8 +92,8 @@ Numbers in brackets refer to the intent's success criteria.
 browser  -->  Vite dev server (frontend/, port 5173)  --/api proxy-->  FastAPI (backend/, port 8000)  -->  SQLite file (data/accountable.db)
 ```
 
-- Root `package.json`: npm workspace `frontend`; scripts `dev` (runs backend and frontend with `concurrently`), `seed` (`uv run python -m backend.seed`), `test` (frontend Vitest, then `uv run pytest`, then Playwright).
-- `pyproject.toml` and `uv.lock` at the root; backend code in `backend/accountable/`.
+- Root `package.json`: npm workspace `frontend`; scripts `dev` (runs backend and frontend with `concurrently`), `seed` (`uv run python -m accountable.seed`), `test` (frontend Vitest, then `uv run pytest`, then Playwright).
+- `pyproject.toml` and `uv.lock` at the root; backend code in the `accountable` package in `backend/accountable/`, which `pyproject.toml` declares with `backend/` as its module root so uv installs it and `python -m accountable.<module>` works from the repo root.
 - Database path comes from `ACCOUNTABLE_DB` (default `data/accountable.db`, git-ignored). Tests set it to a temp file. On start, the backend creates tables if missing and seeds an empty database.
 - Pinned ports with a clear message if one is taken.
 
@@ -151,6 +151,15 @@ Lists return all rows; search and sort happen in the browser (data is small: ten
 - Radix UI primitives for dialogs, dropdowns and selects; React Hook Form with Zod for forms.
 - date-fns for dates; `Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'})` for money.
 - `@fontsource` packages for the three fonts.
+
+#### Chosen look: mockup A, Panels
+
+`docs/mockups/mockup-a-panels.html` (and its PNG) is the reference for the dashboard and pipeline; the other screens follow its style. Chosen because:
+
+- Its layout is the one this spec describes: four headline cards, the revenue line next to the funnel, the won/lost bars next to the open pipeline by stage, then follow-ups and recent activity side by side.
+- Every block is a plain white rounded panel on the page background, the most direct reading of the brand. B's tinted column headers and C's dark follow-ups panel add colour blocks the brand doesn't ask for.
+- It's the simplest to build and to keep consistent across the other screens.
+- B's "Filter cards" box on the pipeline isn't in the requirements, and C's overdue headline makes the dashboard about follow-ups rather than "how sales are going at a glance", which is what the intent asks for.
 
 #### Screens
 
